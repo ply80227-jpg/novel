@@ -1,0 +1,18 @@
+请根据以下信息修订小说总纲，并返回严格 JSON。
+
+项目信息：
+标题：{title}
+类型：{genre}
+目标读者：{target_audience}
+风格要求：{style_prompt}
+核心卖点：{core_selling_points}
+
+是否尽量保留已有章节事实：{preserve_existing_chapters}
+
+当前总纲：
+{current_outline}
+
+用户修改要求：
+{feedback}
+
+输出 JSON 必须包含：story_hook、worldview、protagonist、supporting_roles、main_conflict、chapter_outlines、change_summary。

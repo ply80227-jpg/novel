@@ -1,0 +1,2 @@
+请审校以下输入并输出 JSON：{payload}
+格式必须为：{{"pass": true, "issues": []}}

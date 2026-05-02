@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Novel Agent 小说创作台</title>
+    <link rel="stylesheet" href="/assets/styles.css?v=35" />
+  </head>
+  <body>
+    <button id="theme-toggle" class="theme-toggle" type="button" title="切换日间/夜间模式" aria-label="切换主题">🌙</button>
+    <div id="loading-overlay" class="loading-overlay"><div class="spinner-ring"></div></div>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Novel Agent MVP</p>
+          <h1>小说创作工作台</h1>
+          <p class="hero-copy">用 Agent 快速试写和自优化，再把满意稿件采纳进正式数据库链路。正式章节始终经过独立校验、修订和版本化落库。</p>
+        </div>
+        <div class="hero-links">
+          <a href="/docs" target="_blank" rel="noreferrer">Swagger 文档</a>
+          <a href="/redoc" target="_blank" rel="noreferrer">ReDoc 文档</a>
+        </div>
+      </header>
+
+      <nav class="workspace-tabs" aria-label="工作台导航">
+        <button type="button" class="tab-button active" data-tab-target="project">项目</button>
+        <button type="button" class="tab-button" data-tab-target="outline">总纲</button>
+        <button type="button" class="tab-button" data-tab-target="chapter">正文章节</button>
+        <button type="button" class="tab-button" data-tab-target="agent">Agent 试写</button>
+        <button type="button" class="tab-button" data-tab-target="settings">模型设置</button>
+        <button type="button" class="tab-button" data-tab-target="knowledge">知识库</button>
+      </nav>
+
+      <main class="workspace">
+        <!-- 左侧窄栏：全局状态 -->
+        <aside class="sidebar">
+          <div id="model-status-card" class="model-status-card model-status-card--unknown">
+            <div>
+              <span class="model-status-label">模型</span>
+              <strong id="model-status-title">检查中</strong>
+            </div>
+            <p id="model-status-reason">正在读取...</p>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-label">当前项目</div>
+            <label>
+              <span>项目 ID</span>
+              <input id="project-id" type="number" min="1" placeholder="自动填充" />
+            </label>
+            <button id="load-project" type="button" class="ghost sidebar-btn">读取项目</button>
+            <div id="project-mini-info" class="sidebar-info">未选择项目</div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-label">总纲</div>
+            <div class="sidebar-info" id="outline-mini-info">未生成</div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-label">章节</div>
+            <label>
+              <span>章节编号</span>
+              <input id="chapter-no" type="number" min="1" value="1" />
+            </label>
+            <label>
+              <span>切换章节</span>
+              <select id="chapter-switcher">
+                <option value="">读取项目后显示</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-label">Agent</div>
+            <div class="sidebar-info" id="agent-mini-info">未启动</div>
+          </div>
+
+          <button id="clear-output" type="button" class="ghost sidebar-btn">清空所有输出</button>
+
+          <div class="sidebar-section">
+            <div class="sidebar-label">当前阶段</div>
+            <div class="sidebar-info" id="workflow-current-stage">准备配置</div>
+          </div>
+
+          <div id="status-badge" class="status-badge sidebar-badge">就绪</div>
+          <div id="message" class="message sidebar-message"></div>
+        </aside>
+
+        <!-- 右侧主区域 -->
+        <section class="workspace-main">
+
+          <!-- 项目 tab -->
+          <div class="tab-panel active" data-tab-panel="project">
+            <div class="panel">
+              <div class="panel-head"><h2>项目管理</h2><span id="project-summary" class="status-badge">未创建</span><button id="reset-project" type="button" class="ghost">清空当前小说</button></div>
+              <form id="project-form" class="stack">
+                <div class="section-kicker">正式创作链路 · 第 1 步</div>
+                <div class="panel-subtitle">创建 / 读取项目</div>
+                <div class="form-note">创建数据库项目后，自动同步到总纲和章节模块。也可以手动输入项目 ID 读取已有项目。</div>
+                <label>
+                  <span>小说标题</span>
+                  <input name="title" value="九霄夜行录" required />
+                </label>
+                <label>
+                  <span>题材类型</span>
+                  <input name="genre" value="东方玄幻" required />
+                </label>
+                <label>
+                  <span>目标读者</span>
+                  <input name="target_audience" value="18-35岁男频读者" required />
+                </label>
+                <label>
+                  <span>风格要求</span>
+                  <textarea name="style_prompt" rows="3" required>节奏快，强冲突，悬念递进，章节结尾要有钩子。</textarea>
+                </label>
+                <label>
+                  <span>核心卖点</span>
+                  <textarea name="core_selling_points" rows="3" required>升级流、悬疑探案、古代异能、命火体系。</textarea>
+                </label>
+                <div class="action-row">
+                  <button type="submit" class="primary action-half">创建项目</button>
+                  <button id="generate-outline-from-project" type="button" class="secondary action-half">创建并生成总纲</button>
+                </div>
+              </form>
+              <div class="divider"></div>
+              <article class="output-block">
+                <div class="output-title">项目结果</div>
+                <pre id="project-output">等待操作...</pre>
+              </article>
+            </div>
+          </div>
+
+          <!-- 总纲 tab -->
+          <div class="tab-panel" data-tab-panel="outline">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>总纲管理</h2>
+                <span id="outline-summary" class="status-badge">未生成</span>
+              </div>
+              <div class="stack">
+                <div class="section-kicker">正式创作链路 · 第 2 步</div>
+                <div class="form-note" id="outline-project-context">当前总纲项目：未选择。创建或读取项目后会自动同步。</div>
+                <label>
+                  <span>项目 ID（默认使用左侧当前项目）</span>
+                  <input id="outline-project-id" type="number" min="1" placeholder="默认使用左侧当前项目 ID" />
+                </label>
+                <div class="action-row">
+                  <button id="outline-generate-tab" type="button" class="secondary action-half">生成总纲</button>
+                  <button id="outline-load-tab" type="button" class="ghost action-half">读取最新总纲</button>
+                </div>
+                <button id="outline-review" type="button" class="ghost">AI 审查当前总纲</button>
+                <label>
+                  <span>总纲修改要求</span>
+                  <textarea id="outline-revise-feedback" rows="4" placeholder="例如：第二幕节奏太慢，女主提前登场，加强反派压迫感。"></textarea>
+                </label>
+                <button id="outline-revise" type="button" class="accent">根据要求调整总纲</button>
+              </div>
+              <div class="divider"></div>
+              <article class="output-block">
+                <div class="output-title">总纲内容 / 原始 JSON</div>
+                <pre id="outline-output">等待操作...</pre>
+              </article>
+              <article class="output-block history-block">
+                <div class="output-title">总纲 AI 审查建议 / 变更摘要</div>
+                <div id="outline-change-summary" class="history-empty">生成或调整总纲后，这里显示 AI 审查建议和变更摘要。</div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 正文章节 tab -->
+          <div class="tab-panel" data-tab-panel="chapter">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>正文章节</h2>
+                <span id="chapter-summary" class="status-badge">未生成</span>
+              </div>
+              <div class="stack">
+                <div class="section-kicker">正式创作链路 · 第 3 步</div>
+                <div class="form-note">正式章节会写入数据库，并经过一致性、质量、目标对齐校验。支持草稿审查流程：先生成草稿，人工审查后再入库。</div>
+                <div class="action-row">
+                  <button id="load-chapter" type="button" class="ghost action-half">读取章节</button>
+                  <button id="generate-chapter" type="button" class="accent action-half">直接生成入库</button>
+                </div>
+                <button id="generate-draft" type="button" class="secondary">生成草稿（人工审查后再入库）</button>
+                <div class="action-row">
+                  <label>
+                    <span>批量起始章</span>
+                    <input id="chapter-range-start" type="number" min="1" value="1" />
+                  </label>
+                  <label>
+                    <span>批量结束章</span>
+                    <input id="chapter-range-end" type="number" min="1" value="3" />
+                  </label>
+                </div>
+                <div class="action-row">
+                  <button id="generate-chapter-range" type="button" class="secondary action-half">批量生成正式章节</button>
+                  <button id="export-formal-chapters" type="button" class="ghost action-half">批量导出正式章节</button>
+                </div>
+                <label>
+                  <span>读取章节 ID</span>
+                  <input id="chapter-id" type="number" min="1" placeholder="用于读取已生成章节" />
+                </label>
+              </div>
+              <div class="divider"></div>
+
+              <!-- 草稿审查面板 -->
+              <article id="draft-review-panel" class="draft-panel" data-state="idle">
+                <div class="draft-panel-header">
+                  <strong id="draft-review-status">人工审查 / 修订</strong>
+                  <p id="draft-review-hint">先点击上方「生成草稿（人工审查后再入库）」。生成后，这里会进入可确认、可修订的草稿审查状态。</p>
+                </div>
+                <label>
+                  <span>修订要求</span>
+                  <textarea id="chapter-revise-feedback" rows="3" placeholder="例如：压缩中段解释，强化章末钩子，保持正式链路校验。"></textarea>
+                </label>
+                <div class="action-row">
+                  <button id="draft-approve" type="button" class="primary action-half">确认入库</button>
+                  <button id="draft-revise" type="button" class="secondary action-half">修订草稿</button>
+                </div>
+              </article>
+
+              <!-- 已入库章节修订 -->
+              <article id="formal-revise-section" class="draft-panel" style="display:none;">
+                <div class="draft-panel-header">
+                  <strong>正式章节修订</strong>
+                  <p>对已入库的正式章节进行修订，修订后会重新校验并创建新版本。</p>
+                </div>
+                <label>
+                  <span>修订要求</span>
+                  <textarea id="chapter-revise-feedback-formal" rows="3" placeholder="例如：压缩中段解释，强化章末钩子。"></textarea>
+                </label>
+                <button id="revise-chapter" type="button" class="secondary">修订并重新校验正式章节</button>
+              </article>
+
+              <div class="output-columns layout-rich">
+                <article class="output-block reading-block">
+                  <div class="output-title">正式章节阅读视图</div>
+                  <div class="reader-toolbar">
+                    <div class="reader-toolbar-main">
+                      <label>
+                        <span>导出标题</span>
+                        <input id="chapter-export-title" placeholder="默认使用章节标题" />
+                      </label>
+                      <label>
+                        <span>格式</span>
+                        <select id="chapter-export-format">
+                          <option value="markdown">Markdown</option>
+                          <option value="text">纯文本</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="reader-toolbar-actions">
+                      <button type="button" class="ghost" data-export-formal-chapters>批量导出</button>
+                      <button id="chapter-export" type="button" class="ghost">导出</button>
+                      <button id="chapter-tts-toggle" type="button" class="ghost">朗读</button>
+                      <button id="chapter-tts-stop" type="button" class="ghost">停止</button>
+                    </div>
+                  </div>
+                  <div id="chapter-reader" class="reader-empty">生成或读取章节后，将在这里显示更适合阅读的正文视图。</div>
+                </article>
+                <div class="output-side-stack">
+                  <article class="output-block history-block">
+                    <div class="output-title">章节 AI 审查建议</div>
+                    <div id="chapter-review-summary" class="history-empty">生成或读取章节后，这里显示 AI 校验建议。</div>
+                  </article>
+                  <article class="output-block history-block">
+                    <div class="output-title">章节历史</div>
+                    <div id="chapter-history" class="history-empty">读取项目后，可查看最近章节记录。</div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agent 试写 tab -->
+          <div class="tab-panel" data-tab-panel="agent">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Agent 试写</h2>
+                <span id="agent-summary" class="status-badge">未生成</span>
+              </div>
+              <div class="agent-control-grid">
+                <div class="form-note agent-help">
+                  <strong>推荐流程</strong>
+                  先自动试写并优化，读完后点击「采纳到正式章节」。采纳不会直接入库原文，而是重新走正式章节校验链路。
+                </div>
+                <section class="agent-control-section agent-primary-section">
+                  <div class="panel-subtitle">自动试写设置</div>
+                  <label>
+                    <span>Agent 项目名称</span>
+                    <input id="agent-project-name" value="night-patrol-demo" />
+                  </label>
+                  <label>
+                    <span>一句话创意</span>
+                    <textarea id="agent-idea" rows="3">一个死里逃生的夜巡少年，凭借看见命火残痕的能力，在古城中追查灭门真相。</textarea>
+                  </label>
+                  <div class="action-row">
+                    <label>
+                      <span>起始章</span>
+                      <input id="agent-range-start" type="number" min="1" value="1" />
+                    </label>
+                    <label>
+                      <span>结束章</span>
+                      <input id="agent-range-end" type="number" min="1" value="3" />
+                    </label>
+                  </div>
+                  <label>
+                    <span>优化要求（可选）</span>
+                    <textarea id="agent-optimize-feedback" rows="3" placeholder="例如：提升追读动力，压缩设定解释，强化人物压迫感。"></textarea>
+                  </label>
+                  <button id="agent-run-pipeline" type="button" class="primary">一键自动试写并优化</button>
+                  <div class="action-row compact-actions">
+                    <button id="agent-list-runs" type="button" class="ghost action-half">查看历史任务</button>
+                    <button id="agent-list-files" type="button" class="ghost action-half">查看项目文件</button>
+                  </div>
+                  <button id="export-agent-project" type="button" class="ghost">批量导出 Agent 项目 ZIP</button>
+                </section>
+                <details class="agent-control-section agent-advanced-panel">
+                  <summary>高级工具</summary>
+                  <div class="form-note">一般不需要使用。用于单章调试、手动修订、恢复旧任务或重置文件。</div>
+                  <label>
+                    <span>切换 Agent 章节</span>
+                    <select id="agent-chapter-switcher">
+                      <option value="">刷新文件后显示章节</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Agent 章节编号</span>
+                    <input id="agent-chapter-no" type="number" min="1" value="1" />
+                  </label>
+                  <label>
+                    <span>基于版本文件</span>
+                    <input id="agent-revise-base-file" placeholder="从文件列表点击「设为基准」" />
+                  </label>
+                  <label>
+                    <span>参考审查文件</span>
+                    <input id="agent-revise-review-file" placeholder="从审查历史点击「设为参考」" />
+                  </label>
+                  <label>
+                    <span>审查后修改要求</span>
+                    <textarea id="agent-revise-feedback" rows="4" placeholder="例如：节奏再快一点，减少设定解释，强化结尾危机感。"></textarea>
+                  </label>
+                  <div class="action-row agent-advanced-row">
+                    <label>
+                      <span>优化轮数</span>
+                      <input id="agent-optimize-rounds" type="number" min="1" max="10" value="3" />
+                    </label>
+                    <label>
+                      <span>失败重试</span>
+                      <input id="agent-optimize-retries" type="number" min="0" max="5" value="1" />
+                    </label>
+                  </div>
+                  <div class="action-row agent-advanced-row">
+                    <label>
+                      <span>范围并发</span>
+                      <input id="agent-optimize-concurrency" type="number" min="1" max="5" value="2" />
+                    </label>
+                    <label>
+                      <span>恢复 Run ID</span>
+                      <input id="agent-resume-run-id" placeholder="例如 optimize_20260427_210000_000001" />
+                    </label>
+                  </div>
+                  <div class="action-row">
+                    <button id="agent-generate-chapter" type="button" class="ghost action-half">单章生成</button>
+                    <button id="agent-generate-range" type="button" class="ghost action-half">批量生成</button>
+                  </div>
+                  <div class="action-row">
+                    <button id="agent-revise-chapter" type="button" class="ghost action-half">手动修订</button>
+                    <button id="agent-optimize-chapter" type="button" class="ghost action-half">单章优化</button>
+                  </div>
+                  <div class="action-row">
+                    <button id="agent-optimize-range" type="button" class="ghost action-half">范围优化</button>
+                    <button id="agent-resume-run" type="button" class="ghost action-half">恢复 Run</button>
+                  </div>
+                  <div class="action-row">
+                    <button id="agent-init-project" type="button" class="ghost action-half">仅初始化项目</button>
+                    <button id="agent-reset-project" type="button" class="ghost action-half">重置 Agent 项目</button>
+                  </div>
+                </details>
+              </div>
+              <div class="divider"></div>
+              <div class="output-columns layout-rich">
+                <article class="output-block reading-block">
+                  <div class="output-title">Agent 试写阅读 / 采纳</div>
+                  <div class="reader-toolbar">
+                    <div class="reader-toolbar-main">
+                      <label>
+                        <span>导出标题</span>
+                        <input id="reader-export-title" placeholder="默认使用当前章节标题" />
+                      </label>
+                      <label>
+                        <span>格式</span>
+                        <select id="reader-export-format">
+                          <option value="markdown">Markdown</option>
+                          <option value="text">纯文本</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="reader-toolbar-actions">
+                      <button id="reader-export" type="button" class="ghost">导出</button>
+                      <button id="agent-adopt-formal" type="button" class="secondary">采纳到正式章节</button>
+                      <button id="reader-tts-toggle" type="button" class="ghost">朗读</button>
+                      <button id="reader-tts-stop" type="button" class="ghost">停止</button>
+                    </div>
+                  </div>
+                  <div id="agent-reader" class="reader-empty">生成 Agent 章节或预览文件后，将在这里显示正文或文件内容。</div>
+                  <pre id="agent-output">等待操作...</pre>
+                </article>
+                <div class="output-side-stack">
+                  <article class="output-block history-block">
+                    <div class="output-title">最新审查摘要</div>
+                    <div id="agent-latest-review" class="history-empty">生成或读取 Agent 章节后，这里显示最新审查结果。</div>
+                  </article>
+                  <article class="output-block history-block">
+                    <div class="output-title">Agent 项目文件</div>
+                    <div id="agent-files-list" class="history-empty">初始化 Agent 项目后，这里会显示目录文件。</div>
+                  </article>
+                  <article class="output-block history-block">
+                    <div class="output-title">Agent 审查详情</div>
+                    <div id="agent-review-list" class="history-empty">生成 Agent 章节后，这里会显示每轮修订原因。</div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 模型设置 tab -->
+          <div class="tab-panel" data-tab-panel="settings">
+            <div class="panel">
+              <div class="panel-head"><h2>模型设置</h2></div>
+              <div class="output-columns layout-settings">
+                <article class="output-block settings-form-block">
+                  <div class="output-title">模型配置</div>
+                  <div class="settings-form-grid">
+                    <input id="model-profile-id" type="hidden" />
+                    <label>
+                      <span>配置名称</span>
+                      <input id="model-profile-name" value="Default DeepSeek" />
+                    </label>
+                    <label>
+                      <span>Provider</span>
+                      <select id="model-provider">
+                        <option value="deepseek">deepseek</option>
+                        <option value="openai_compatible">openai_compatible</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span>模型名称</span>
+                      <input id="model-name" list="model-name-options" placeholder="如 deepseek-chat" />
+                      <datalist id="model-name-options"></datalist>
+                    </label>
+                    <label>
+                      <span>API Key</span>
+                      <input id="model-api-key" type="password" placeholder="留空表示编辑时不覆盖旧 key" />
+                    </label>
+                    <label>
+                      <span>Base URL</span>
+                      <input id="model-base-url" value="https://api.deepseek.com" />
+                    </label>
+                    <div class="action-row">
+                      <label>
+                        <span>Temperature</span>
+                        <input id="model-temperature" type="number" min="0" max="2" step="0.1" value="0.7" />
+                      </label>
+                      <label>
+                        <span>Max Tokens</span>
+                        <input id="model-max-tokens" type="number" min="256" max="32000" step="1" value="3000" />
+                      </label>
+                    </div>
+                    <label>
+                      <span>是否启用 Mock</span>
+                      <select id="model-mock-llm">
+                        <option value="false">false</option>
+                        <option value="true">true</option>
+                      </select>
+                    </label>
+                    <div class="form-note">Mock 只用于演示界面和测试连接。正式生成请关闭 Mock 并配置真实 API Key。</div>
+                    <div class="action-row">
+                      <button id="load-model-setting" type="button" class="ghost action-half">刷新配置</button>
+                      <button id="save-model-setting" type="button" class="secondary action-half">保存配置</button>
+                    </div>
+                    <div class="action-row">
+                      <button id="test-model-connection" type="button" class="ghost action-half">测试连接</button>
+                      <button id="new-model-profile" type="button" class="ghost action-half">新建配置</button>
+                    </div>
+                    <div class="action-row">
+                      <button id="delete-model-profile" type="button" class="ghost action-half">删除配置</button>
+                      <span></span>
+                    </div>
+                  </div>
+                </article>
+                <div class="output-side-stack">
+                  <article class="output-block settings-form-block">
+                    <div class="output-title">职责模型分配</div>
+                    <div class="settings-form-grid">
+                      <div class="form-note">可为不同职责选择不同模型配置。未选择时自动使用当前激活模型。</div>
+                      <label>
+                        <span>总纲 Agent</span>
+                        <select id="outline-role-profile" data-role="outline"></select>
+                      </label>
+                      <label>
+                        <span>写作 / 重构 Agent</span>
+                        <select id="writer-role-profile" data-role="writer"></select>
+                      </label>
+                      <label>
+                        <span>审查 Agent</span>
+                        <select id="reviewer-role-profile" data-role="reviewer"></select>
+                      </label>
+                      <button id="save-role-bindings" type="button" class="secondary">保存职责模型分配</button>
+                    </div>
+                  </article>
+                  <article class="output-block history-block">
+                    <div class="output-title">当前职责模型</div>
+                    <div id="model-role-status-list" class="history-empty">刷新配置后显示总纲、写作和审查分别使用的模型。</div>
+                  </article>
+                  <article class="output-block history-block">
+                    <div class="output-title">模型配置列表</div>
+                    <div id="model-profile-list" class="history-empty">点击「刷新配置」后显示可切换的模型配置。</div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 知识库 tab -->
+          <div class="tab-panel" data-tab-panel="knowledge">
+            <div class="panel">
+              <div class="panel-head"><h2>知识库</h2></div>
+              <div class="settings-form-grid">
+                <div class="form-note">支持 txt / md / markdown / mobi / epub / html。WebUI 默认使用文件或文件夹上传；路径扫描只作为本地开发备用。</div>
+                <label>
+                  <span>选择单个小说文件</span>
+                  <input id="knowledge-file" type="file" accept=".txt,.md,.markdown,.mobi,.epub,.html,.htm" />
+                </label>
+                <label>
+                  <span>选择小说文件夹</span>
+                  <input id="knowledge-folder" type="file" webkitdirectory directory multiple />
+                </label>
+                <label>
+                  <span>开发备用：扫描本地路径</span>
+                  <input id="knowledge-path" value="/Users/yifanwang/Desktop/demo" placeholder="输入本机目录或文件路径" />
+                </label>
+                <div class="action-row">
+                  <button id="upload-knowledge-file" type="button" class="secondary action-half">导入文件</button>
+                  <button id="upload-knowledge-folder" type="button" class="accent action-half">导入文件夹</button>
+                </div>
+                <div class="action-row">
+                  <button id="scan-knowledge-path" type="button" class="ghost action-half">扫描路径</button>
+                  <button id="refresh-knowledge" type="button" class="ghost action-half">刷新知识库</button>
+                </div>
+                <div class="action-row">
+                  <label>
+                    <span>筛选关键字</span>
+                    <input id="knowledge-query" placeholder="文件名、摘要、路径" />
+                  </label>
+                  <label>
+                    <span>文件类型</span>
+                    <select id="knowledge-file-type">
+                      <option value="">全部</option>
+                      <option value="txt">txt</option>
+                      <option value="md">md</option>
+                      <option value="markdown">markdown</option>
+                      <option value="mobi">mobi</option>
+                      <option value="epub">epub</option>
+                      <option value="html">html</option>
+                      <option value="htm">htm</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="action-row">
+                  <button id="apply-knowledge-filter" type="button" class="ghost action-half">应用筛选</button>
+                  <button id="cleanup-knowledge-legacy" type="button" class="ghost action-half">清理旧数据</button>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="output-columns">
+                <article class="output-block history-block">
+                  <div class="output-title">知识库列表</div>
+                  <div id="knowledge-list" class="history-empty">点击「刷新知识库」后显示已录入小说。</div>
+                </article>
+                <article class="output-block history-block">
+                  <div class="output-title">扫描结果</div>
+                  <div id="knowledge-scan-list" class="history-empty">扫描文件夹或路径后，这里会列出可导入的小说文件。</div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </main>
+    </div>
+
+    <script src="/assets/app.js?v=58"></script>
+  </body>
+</html>

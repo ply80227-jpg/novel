@@ -1,0 +1,25 @@
+请根据审查意见，重写并补强小说 Agent 项目文件。
+
+原始创意：
+{idea}
+
+当前项目文件：
+{docs}
+
+审查意见：
+{review}
+
+要求：
+- 保留已有核心设定，不要无故换题材或换主角
+- 补清主线目标、阶段冲突、人物动机、世界观规则
+- 让大纲具备连续章节生产能力
+- 风格指南要具体，可直接指导写作
+- 不要输出空字段
+
+返回 JSON：
+{{
+  "story_bible": "完整 Markdown",
+  "outline": "完整 Markdown",
+  "characters": "完整 Markdown",
+  "style_guide": "完整 Markdown"
+}}

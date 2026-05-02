@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+novel_agent.db
+*.db
+backend.log
+
+projects/
+
+web/node_modules/

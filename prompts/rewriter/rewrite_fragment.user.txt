@@ -1,0 +1,6 @@
+请根据问题修订章节，并输出 JSON。
+原章节：{chapter_content}
+章纲：{chapter_plan}
+问题列表：{issues}
+
+必须包含字段：title、summary、content。

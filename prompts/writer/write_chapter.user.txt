@@ -1,0 +1,7 @@
+请基于以下信息写作章节，输出 JSON。
+小说标题：{project_title}
+章纲：{chapter_plan}
+上下文：{context}
+
+必须包含字段：title、summary、content。
+要求：开头要有吸引力，中间冲突清晰，结尾保留钩子。

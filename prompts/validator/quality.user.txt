@@ -1,0 +1,2 @@
+请评估以下内容并输出 JSON：{payload}
+格式必须为：{{"score": 82, "issues": []}}

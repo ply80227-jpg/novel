@@ -1,0 +1,11 @@
+请基于以下项目上下文生成第 {chapter_no} 章正文初稿，输出 JSON。
+
+项目上下文：{project_context}
+
+要求：
+1. 使用 Markdown。
+2. 章节标题明确。
+3. 结尾要有钩子。
+4. 正文不要只复述设定，必须通过场景、动作和对话推进。
+5. 如果上下文包含 previous_chapters.md，要自然承接上一章结尾。
+6. 输出 JSON 格式：{{"chapter_markdown":"# 章节标题\n\n正文..."}}

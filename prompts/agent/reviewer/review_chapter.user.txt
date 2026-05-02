@@ -1,0 +1,50 @@
+请审查以下第 {chapter_no} 章内容，并输出 JSON。
+
+项目上下文：{project_context}
+章节内容：{chapter_content}
+
+审查维度：
+1. 剧情连贯性
+2. 人物一致性
+3. 节奏
+4. 爽点/看点
+5. 章节结尾钩子
+6. 文笔流畅度
+
+请特别检查：
+- 是否承接项目设定和前文，不制造无解释的设定冲突。
+- 是否有清晰的本章目标、阻力和结果。
+- 中段是否有推进，而不是停留在解释设定。
+- 章末是否自然制造下一章阅读动力。
+- 建议是否能直接转化为修订动作。
+
+输出要求：
+- 如果章节总体可发布，pass=true，issues 只保留 0-2 条非阻断问题，suggestions 只给少量增强建议。
+- 如果章节不可发布，pass=false，issues 只保留 2-4 条最关键问题。
+- 每个 issue 必须包含具体修法，不能只写“节奏慢”“人物不稳”这类笼统判断。
+- 不要为了凑数输出问题；没有严重问题时不要硬挑毛病。
+
+输出格式：
+{{
+  "pass": false,
+  "score": 78,
+  "dimensions": {{
+    "plot_consistency": 80,
+    "character_consistency": 84,
+    "pace": 72,
+    "highlight_moments": 79,
+    "ending_hook": 68,
+    "prose": 78
+  }},
+  "issues": [
+    {{
+      "dimension": "pace",
+      "severity": "medium",
+      "problem": "中段推进偏慢，主角在废坊观察后缺少新的阻力或选择，读者获得的信息增量不足",
+      "why_it_matters": "中段信息增量不足会削弱追读动力，降低本章推进感",
+      "fix_action": "压缩观察和解释段落，提前引入新的阻力或让主角做出代价更高的选择"
+    }}
+  ],
+  "suggestions": ["压缩铺垫段落", "增强章节结尾钩子"],
+  "revision_focus": ["强化结尾悬念", "提升中段推进速度"]
+}}

@@ -1,0 +1,30 @@
+请审查以下小说总纲，并输出 JSON。
+
+项目信息：
+- 标题：{title}
+- 类型：{genre}
+- 目标读者：{target_audience}
+- 风格要求：{style_prompt}
+- 核心卖点：{core_selling_points}
+
+总纲 JSON：
+{outline_json}
+
+输出格式示例：
+{{
+  "pass": true,
+  "score": 86,
+  "dimensions": {{
+    "main_causality": 86,
+    "character_motivation": 84,
+    "chapter_progression": 88,
+    "selling_points": 85,
+    "conflict_intensity": 82,
+    "ending_hooks": 87
+  }},
+  "issues": [
+    {{"type": "chapter_progression", "severity": "medium", "message": "第4-6章推进目标相似，缺少阶段性结果"}}
+  ],
+  "suggestions": ["给第5章增加明确反转", "让反派压力提前出现"],
+  "revision_focus": ["强化中段章节差异", "补足主角选择代价"]
+}}

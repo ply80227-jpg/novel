@@ -1,0 +1,12 @@
+请根据以下信息生成 4 份 Markdown 文档，输出 JSON，字段为 story_bible、outline、characters、style_guide。
+
+一句话创意：{idea}
+题材：{genre}
+目标读者：{target_audience}
+风格提示：{style_hint}
+
+要求：
+1. `story_bible`：核心设定、世界规则、主线冲突。
+2. `outline`：至少给出前 10 章大纲。
+3. `characters`：主角、重要配角、人设关系。
+4. `style_guide`：文风、节奏、爽点、禁忌事项。

@@ -1,0 +1,9 @@
+请为小说生成第 {chapter_no} 章章纲，输出 JSON。
+小说标题：{title}
+类型：{genre}
+目标读者：{target_audience}
+风格要求：{style_prompt}
+核心卖点：{core_selling_points}
+总纲：{outline_json}
+
+必须包含字段：chapter_no、title、goal、conflict、key_beats、ending_hook、scenes。

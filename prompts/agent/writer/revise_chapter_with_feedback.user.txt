@@ -1,0 +1,21 @@
+请根据以下内容修订第 {chapter_no} 章，输出 JSON。
+
+项目上下文：
+{project_context}
+
+当前章节：
+{chapter_content}
+
+审查意见：
+{review_json}
+
+用户修改要求：
+{feedback}
+
+输出要求：
+1. 输出 JSON，字段为 chapter_markdown。
+2. chapter_markdown 必须是完整章节 Markdown。
+3. 优先满足用户修改要求，同时尽量修复审查指出的问题。
+4. 保持章节结尾钩子。
+5. 如果需要大幅重构，先在正文层面完成重排，不要输出修订说明。
+6. 输出 JSON 格式：{{"chapter_markdown":"# 章节标题\n\n修订后的完整正文..."}}
