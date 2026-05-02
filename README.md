@@ -1,8 +1,8 @@
-# Novel Agent MVP
+# 小说创作 Agent 示例项目
 
-基于 `FastAPI + SQLAlchemy + PostgreSQL + DeepSeek` 的小说创作 Agent 最小可运行后端。
+基于 `FastAPI + SQLAlchemy + PostgreSQL + DeepSeek` 的小说创作 Agent 示例项目，提供正式创作链路、Agent 试写链路、WebUI 和 CLI 双入口，适合本地演示、功能验证和后续扩展。
 
-## 功能
+## 项目能力
 
 - 创建小说项目
 - 生成小说总纲
@@ -13,7 +13,7 @@
 - 提供简单版 AI 小说 Agent 主链路
 - 支持 WebUI + CLI 双入口
 
-## 目录
+## 项目结构
 
 项目目录按题目要求实现，主链路位于 `app/services/orchestrator/novel_workflow.py`。
 
@@ -29,6 +29,13 @@
 - `QUALITY_THRESHOLD`: 默认 `80`
 - `GOAL_THRESHOLD`: 默认 `85`
 - `MAX_REWRITE_ATTEMPTS`: 默认 `1`
+
+## 部署与发布说明
+
+- 仓库默认不提交 `.env`、数据库文件、日志、缓存和运行产物
+- 本地开发可直接使用 `.env.example` 复制出 `.env`
+- `docker-compose.yml` 中的 PostgreSQL 密码通过 `POSTGRES_PASSWORD` 注入，避免把特殊变量写死到仓库
+- 若对外发布，建议替换 `.env` 中的真实 API Key，并重新生成一次新的 GitHub PAT 或部署密钥
 
 ## 本地启动
 
@@ -49,9 +56,9 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 python scripts/init_db.py
 ```
 
-## API 示例
+## 接口示例
 
-### Simple Agent API
+### Agent 试写接口
 
 初始化 Agent 项目：
 
@@ -126,7 +133,7 @@ curl http://127.0.0.1:8000/api/v1/chapters/1
 pytest
 ```
 
-## CLI
+## 命令行用法
 
 初始化项目：
 
